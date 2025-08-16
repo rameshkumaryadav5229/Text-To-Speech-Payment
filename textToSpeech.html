@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Text To Speech</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1abc9c, #16a085);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    #style {
+      width: 500px;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0px 8px 25px rgba(0, 0, 0, 0.2);
+      padding: 25px;
+      text-align: center;
+      animation: fadeIn 0.8s ease-in-out;
+    }
+
+    #style h1 {
+      color: #16a085;
+      margin-bottom: 20px;
+    }
+
+    input[type="text"] {
+      padding: 10px;
+      width: 80%;
+      border-radius: 8px;
+      border: 2px solid #16a085;
+      outline: none;
+      font-size: 16px;
+      margin-bottom: 20px;
+      transition: 0.3s;
+    }
+
+    input[type="text"]:focus {
+      border-color: #1abc9c;
+      box-shadow: 0px 0px 8px rgba(26, 188, 156, 0.5);
+    }
+
+    input[type="button"] {
+      padding: 10px 25px;
+      background: #16a085;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    input[type="button"]:hover {
+      background: #1abc9c;
+      transform: scale(1.05);
+    }
+
+    #payMsg {
+      font-weight: bold;
+      color: #2c3e50;
+      background: #ecf0f1;
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 10px;
+      box-shadow: inset 0px 0px 5px rgba(0,0,0,0.1);
+      min-height: 40px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media screen and (max-width: 600px) {
+      #style {
+        width: 90%;
+      }
+    }
+  </style>
+  <script>
+    function numberToWords(num) {
+      const ones = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", 
+        "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+      const tens = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+      const scales = ["", "thousand", "lakh", "crore"];
+
+      if (num === 0) return "zero";
+
+      let words = "";
+      let scaleIndex = 0;
+
+      while (num > 0) {
+        let part;
+        if (scaleIndex === 0) {
+          part = num % 1000;
+          num = Math.floor(num / 1000);
+        } else {
+          part = num % 100;
+          num = Math.floor(num / 100);
+        }
+
+        if (part > 0) {
+          let partWords = "";
+          if (part < 20) {
+            partWords = ones[part];
+          } else {
+            partWords = tens[Math.floor(part / 10)] + (part % 10 ? " " + ones[part % 10] : "");
+          }
+
+          if (part >= 100 && scaleIndex === 0) {
+            partWords = ones[Math.floor(part / 100)] + " hundred" + (part % 100 ? " and " + numberToWords(part % 100) : "");
+          }
+
+          words = partWords + (scales[scaleIndex] ? " " + scales[scaleIndex] : "") + " " + words;
+        }
+        scaleIndex++;
+      }
+
+      return words.trim();
+    }
+
+    function soundFun() {
+      let msg = document.getElementById("txt").value.trim();
+      let num = parseInt(msg);
+
+      if (isNaN(num) || num < 0) {
+        alert("Please enter a valid positive number.");
+        return;
+      }
+
+      let wordText = numberToWords(num);
+      document.getElementById("payMsg").innerHTML = wordText;
+
+      if ('speechSynthesis' in window) {
+        let speech = new SpeechSynthesisUtterance();
+        speech.lang = "en-US";
+        speech.text = wordText;
+        speech.volume = 1;
+        speech.rate = 1;
+        speech.pitch = 1;
+        window.speechSynthesis.speak(speech);
+      } else {
+        alert("Sorry! Speech API not supported in your browser.");
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="style">
+    <h1>💰 Payment Sound With Message</h1>
+    <input type="text" id="txt" placeholder="Enter Amount">
+    <div id="payMsg"></div>
+    <br>
+    <input type="button" value="Pay" onclick="soundFun()">
+  </div>
+</body>
+</html>
